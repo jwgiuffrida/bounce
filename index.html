@@ -168,7 +168,7 @@ const FLAGS=[R(0,0,60,20,'#fff')+R(0,20,60,20,'#00843d')+'<g fill="#c8102e"><pat
 const flag=n=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 40" preserveAspectRatio="none">${FLAGS[n]}</svg>`;
 let vipSeen=0;
 let rain=false;
-const wet=k=>rain&&k%5<2;
+const wet=k=>rain&&k%5<2&&!(queue[k]&&queue[k].prop);
 const drops=()=>`<g class="rain"><path stroke="#cfe4ff" stroke-width=".8" opacity=".3" d="${many(55,k=>[0,-235].map(o=>`M${(k*53)%410} ${-45+(k*37)%235+o}l-4 11`).join(''))}"/></g>`;
 const face=()=>({s:pick(SKIN),h:pick(HAIR),st:pick([0,1,2,3]),g:Math.random()<.25,w:pick([24,28,32])});
 function head(f){const x=50-f.w/2;return `<rect x="${x}" y="14" width="${f.w}" height="32" fill="${f.s}"/>
@@ -472,7 +472,7 @@ home();
 <script>
 /* rain starts under the clouds */
 const street5=street;street=()=>street5().replace(/<g class="rain">[\s\S]*?<\/g>/,m=>`<clipPath id="rc"><rect x="0" y="-9" width="400" height="200"/></clipPath><g clip-path="url(#rc)">${m}</g>`)
- .replace('<g id="gulls"',`<g id="beams" style="display:none">${[[70,'-40;45;-40'],[284,'40;-45;40']].map(([x,v])=>`<g><path d="M${x-3} 8L${x-17} -42H${x+17}L${x+3} 8z" fill="#fff6c8" opacity=".55"/><animateTransform attributeName="transform" type="rotate" values="${v.split(';').map(a=>a+' '+x+' 8').join(';')}" dur="1.8s" repeatCount="indefinite"/></g>${box(x-6,4,12,7,'#222')}`).join('')}</g><g id="gulls"`);
+ .replace('<g id="gulls"',`<g id="beams" style="display:none">${[[56,'-40;45;-40'],[287,'40;-45;40']].map(([x,v])=>`<g><path d="M${x-3} 8L${x-17} -42H${x+17}L${x+3} 8z" fill="#fff6c8" opacity=".55"/><animateTransform attributeName="transform" type="rotate" values="${v.split(';').map(a=>a+' '+x+' 8').join(';')}" dur="1.8s" repeatCount="indefinite"/></g>${box(x-6,4,12,7,'#1b1e26')}`).join('')}</g><g id="gulls"`);
 /* door opens on a strobing club */
 const leave5=leave;leave=(k,ok)=>{leave5(k,ok);const m=$('#m0')||$('#m'+k);if(!ok||!m)return;
  m.insertAdjacentHTML('beforebegin',`<g class="door"><path fill="#2a0b3d" d="M32 104h36v52H32z"/>${[['#ff2bd6',34,106,8,48],['#27e0ff',46,110,6,44],['#ffe226',57,106,8,30],['#35ff6a',36,136,28,7],['#fff',44,104,12,9]].map(([c,x,y,w,h],n)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}" style="animation-delay:-${n*.07}s"/>`).join('')}</g>`);
@@ -755,11 +755,11 @@ const nextC=next;next=()=>{nextC();const h=$('#id .holo'),n=NATS.indexOf(p.nat);
 const judgeC=judge;judge=ok=>{if(!ok&&!p.bad)kb.push(p);judgeC(ok)};
 /* sun stays down on shift, roof lamps always there */
 const skyC=sky;sky=()=>{skyC();$('#sun').style.opacity=0};
-const streetC=street;street=()=>streetC().replace('<g id="beams"',box(64,4,12,7,'#222')+box(66,3,8,2,'#888')+box(278,4,12,7,'#222')+box(280,3,8,2,'#888')+'<g id="beams"');
+const streetC=street;street=()=>streetC().replace('<g id="beams"',box(50,4,12,7,'#1b1e26')+box(52,3,8,2,'#1b1e26')+box(281,4,12,7,'#1b1e26')+box(283,3,8,2,'#1b1e26')+'<g id="beams"');
 /* screens */
 const fill=()=>{const s=$('#street');s.setAttribute('viewBox','12 -46 372 234');s.setAttribute('preserveAspectRatio','xMidYMax slice')};
 const homeC=home;home=()=>{first=0;lastDay=6;homeC();fill();const s=app.querySelector('.screen');s.innerHTML=s.innerHTML.replace('<br>Seven nights. Let','<br>Let');
- const slip=s.querySelector('.slip');slip.innerHTML='';slip.append(point('card','Check the card'),point('shirt','the clothes'),point('eye','and the behaviour'));slip.insertAdjacentHTML('beforeend','<div style="margin-top:6px">Stamp them in or knock them back. Wrong people make the vibe unsound. Turn away too many and the place is dead.</div>');
+ const slip=s.querySelector('.slip');slip.innerHTML='';slip.append(point('card','Check the card'),point('shirt','Judge the clothes'),point('eye','Watch the behaviour'));slip.insertAdjacentHTML('beforeend','<div style="margin-top:6px">Stamp them in or knock them back. Wrong people make the vibe unsound. Turn away too many and the place is dead.</div>');
  const b=s.querySelector('button');b.setAttribute('onclick','shifts()');iconBtn(b,'shift')};
 const briefC=brief;brief=()=>{qn=Math.ceil(SIZE[day]*.7);briefC();qn=0;fill();const slip=app.querySelector('.screen .slip');slip.innerHTML='<b>Big G says:</b>';P[day].forEach(([k,t])=>slip.append(point(k,t)));
  const q=app.querySelector('.split span:last-child');q.textContent='Current Queue: '+queue.length;iconBtn(app.querySelector('.screen button'),'door')};
@@ -770,6 +770,44 @@ const finaleC=finale;finale=()=>{finaleC();fill();iconBtn(app.querySelector('.sc
 I.card=I.card||'M3 6h18v12H3zM6 10h4M6 14h7';
 /* Welsh flag */
 FLAGS[0]=R(0,0,60,20,'#fff')+R(0,20,60,20,'#00ab39')+'<g fill="#d30731" stroke="#8c0420" stroke-width=".3"><path d="M27 20C27 12 30 6 34 3L35 8Q39 3 49 3Q45 5 46 8Q48 7 51 9Q46 10 45 13Q46 13 48 16Q41 13 37 17L35 22Z"/><path d="M18 21C16 18 18 16 17 14L13 17L8 16L12 14L5 14Q7 11 11 11L9 7L13 9L15 5L16 9Q22 9 22 14Q22 17 24 19C29 16 36 17 41 21Q45 23 44 26Q40 31 33 29Q25 31 20 27Z"/><path d="M22 23Q17 24 14 21L9 22L12 23L9 26L13 25L13 28L16 25Q20 28 24 27ZM24 27Q24 31 21 34L16 35L18 36L16 38L21 37L23 39L24 36Q28 33 29 29ZM34 28Q36 31 33 34L29 35L31 36L29 38L34 37L36 39L37 35Q41 32 40 28ZM40 24Q47 27 46 33L43 36L45 36L44 39L48 37L51 39L50 35Q53 27 43 21Z"/><path fill="none" stroke="#d30731" stroke-width="2.6" d="M43 24Q52 24 54 19Q56 13 51 13Q48 14 50 17M54 19Q58 17 56 9"/><path d="M53 10L56 3L59 11Z"/></g><circle cx="14" cy="11" r=".9" fill="#fff"/>';
+home();
+</script>
+<style>
+#app .screen #street,#app .screen:has(.ver) #street{height:min(36vh,266px);height:min(36dvh,266px)}
+#modal{z-index:20}
+#modal .pair.foot{margin-top:10px}#modal .pair.foot button{flex:1;width:auto;margin:0;font-size:16px;padding:8px 2px;white-space:nowrap}
+.shift{display:flex;align-items:center}.shift svg{flex:none}.shift span{flex:1;padding-right:34px}
+.id>div{padding-bottom:13px}
+</style>
+<script>
+const roomySky=()=>{const s=$('#street');s.setAttribute('viewBox','12 -62 372 250');const k=$('#sky');k.setAttribute('y','-100');k.setAttribute('height','290')};
+const plain=b=>{if(b){b.querySelector('.ic')?.remove();b.classList.remove('ib')}};
+const homeD=home;home=()=>{homeD();roomySky();plain(app.querySelector('.screen button'))};
+const briefD=brief;brief=()=>{briefD();roomySky();plain(app.querySelector('.screen button'))};
+const endD=end;end=()=>{endD();roomySky()};
+const finaleD=finale;finale=()=>{finaleD();roomySky()};
+shifts=()=>{const num=n=>`<svg width="30" height="30" viewBox="0 0 30 30" role="img" aria-label="${n} nights"><rect x="2" y="4" width="26" height="24" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2 9h26" stroke="currentColor" stroke-width="2"/><text x="15" y="23" text-anchor="middle" font-size="15" font-weight="bold" fill="currentColor">${n}</text></svg>`;
+ popup('<div class="slip"><h2>Choose your shift</h2></div>'+[[3,3,'Thu to Sat'],[7,0,'From Monday'],[14,0,'From Monday']].map(([n,s,t])=>`<button class="shift" onclick="begin(${n},${s})">${num(n)}<span>${t}</span></button>`).join('')+'<button onclick="shut()">Back</button>')};
+/* page and close buttons side by side */
+const foot=()=>{const b=[...modal.firstElementChild.querySelectorAll(':scope>button')];if(b.length<2)return;const r=document.createElement('div');r.className='pair foot';b[0].before(r);r.append(...b)};
+const rulesD=rules;rules=()=>{rulesD();foot()};
+const statsD=showStats;showStats=()=>{statsD();foot()};
+/* road signs */
+const post='<path fill="#777" d="M79 100h5v70h-5z"/>',T=(y,t,s,c='#000')=>`<text x="81" y="${y}" text-anchor="middle" font-family="sans-serif" font-weight="bold" font-size="${s}" fill="${c}">${t}</text>`;
+const SIGNS=[PROP.sign,
+ post+'<path fill="#c0261f" stroke="#fff" stroke-width="2" d="M72 58h18l12 12v18l-12 12H72L60 88V70z"/>'+T(84,'STOP',13,'#fff'),
+ post+'<circle cx="81" cy="80" r="21" fill="#fff" stroke="#c0261f" stroke-width="6"/>'+T(87,'30',20),
+ post+'<circle cx="81" cy="80" r="23" fill="#c0261f"/><path fill="#fff" d="M66 75h30v10H66z"/>',
+ post+'<circle cx="81" cy="80" r="23" fill="#1d5fb5" stroke="#fff" stroke-width="2"/><path fill="#fff" d="M81 62l12 16h-7v18H76V78h-7z"/>',
+ post+'<path fill="#fff" stroke="#c0261f" stroke-width="6" d="M60 62h42L81 100z"/>'+T(75,'ILDIWCH',8),
+ post+'<path fill="#fff" stroke="#000" stroke-width="2" d="M58 64h46v32H58z"/>'+T(79,'ARAF',13)+T(92,'SLOW',12),
+ post+'<path fill="#1f7a46" stroke="#fff" stroke-width="2" d="M52 68h54v24H52z"/>'+T(84,'MUMBLES',10,'#fff'),
+ post+'<path fill="#f5c400" stroke="#000" stroke-width="2" d="M54 66h52v28H54z"/>'+T(78,'DIVERSION',8)+T(90,'➜',12)];
+const nextD=next;next=()=>{const q=queue[i];if(q&&q.prop=='sign'){if(q.sv==null)q.sv=Math.random()*SIGNS.length|0;PROP.sign=SIGNS[q.sv]}nextD();
+ const d=$('#id>div');if(p.noid||p.jack||!d)return;
+ $('#id>svg').innerHTML=head({...p.photo,e:0})+'<path fill="#444" d="M28 50h44v12H28z"/>';
+ if(p.doc=='Driving licence'){const[a,...z]=p.name.toUpperCase().split(' '),sur=(z.join('')+'999').slice(0,5),dob=p.dob,two=n=>String(n).padStart(2,'0');d.insertAdjacentHTML('beforeend',`<span class="mrz">DL&lt;${sur}${two(dob.getFullYear()%100)}${two(dob.getMonth()+1)}${two(dob.getDate())}${a[0]}&lt;&lt;</span>`)}};
+const makeD=make;make=()=>{const o=makeD();if(o.vip){o.f.s=o.photo.s=pick(['#e8bd9a','#f0cdb0'])}return o};
 home();
 </script>
 </body>
